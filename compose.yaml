@@ -1,0 +1,15 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: autovision
+    restart: unless-stopped
+    working_dir: /app
+    volumes:
+      - .:/app
+    # Uncomment and configure as your application grows:
+    # ports:
+    #   - "8000:8000"
+    # env_file:
+    #   - .env

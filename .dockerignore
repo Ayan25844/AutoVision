@@ -1,0 +1,22 @@
+# Git & version control
+.git
+.gitignore
+
+# Environment & secrets
+.env
+.env.*
+
+# Editor & OS files
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Common language caches & build artifacts
+node_modules
+__pycache__
+*.pyc
+.venv
+venv
+dist
+build
