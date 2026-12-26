@@ -16,7 +16,7 @@ Limits vary by road, vehicle category and local authority. The concept is to com
 
 ## What is implemented
 
-The dashboard includes manual brake and zone examples. With the local server, the browser calls the advisory API and stores brake records in local SQLite; history can be cleared. Without the server, the page runs as a browser-only demonstration with browser-local history. No live sensors, manufacturer dataset or live map is connected.
+The dashboard includes manual brake and zone examples. With the local server, the browser calls the advisory API and stores brake records in local SQLite; history can be cleared. Without the server, the page runs as a browser-only demonstration with browser-local history. No vehicle sensors, manufacturer dataset or live map is connected.
 
 An optional OpenAI explanation can be requested after a brake comparison and explicit consent. The server sends computed comparison fields to OpenAI, not the entered location. An LLM can make mistakes and is not a diagnosis. No key is included and no trained accident-risk model or calibrated accident-probability percentage is provided.
 
