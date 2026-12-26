@@ -93,5 +93,6 @@ $('zoneResult').textContent = 'Estimated distance from demo centre: ' + Math.rou
 });
 $('brake').addEventListener('submit',()=>{const r=$('brakeResult').textContent;const valid=!r.startsWith('Enter');$('brakeHeadline').textContent=valid?(num('end')-num('start')>num('reference')?'Longer than reference':'At or below reference'):'Check demo values';$('brakeDetail').textContent=valid?'Last demo: '+(num('end')-num('start')).toFixed(2)+' s vs '+num('reference').toFixed(2)+' s. Time alone cannot diagnose brakes.':r;});$('zone').addEventListener('submit',()=>{const r=$('zoneResult').textContent;const above=r.includes('Above the DEMO'),within=r.includes('At or below the DEMO');$('speedHeadline').textContent=above?'Above demo limit':within?'At or below demo limit':'Limit unavailable';$('speedDetail').textContent=above||within?'Last demo: '+num('speed')+' km/h vs '+num('limit')+' km/h. Not a verified limit.':r;});
 </script>
-</body>
-</html>
+<script src="client.js"></script>
+  </body>
+  </html>
