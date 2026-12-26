@@ -6,7 +6,7 @@
 
 Open index.html in a browser, expand **Try the simulation** and submit examples. Brake history is stored in that browser only. To run online, use a static host such as GitHub Pages; the GitHub file view does not execute the page.
 
-## Running with Docker Desktop
+## Legacy Docker placeholder (does not serve the simulation)
 
 Make sure Docker Desktop is running, then from the repository root run:
 
