@@ -37,3 +37,8 @@ A real system would require vehicle-compatible sensing, trustworthy manufacturer
 ## References
 
 India Code's Motor Vehicles Act, 1988, section 112, describes speed-limit powers; applicable central, state and local notifications and signs must be checked. The European Commission's Intelligent Speed Assistance overview explains advisory and other approaches. See the research links in the simulation; they are not a source of live Indian limits.
+
+
+## Device position input
+
+When running the local application, the speed-zone form offers an optional one-shot device position request. The browser asks for permission; a fresh fix supplies coordinates, accuracy and, only if the device reports it, speed. If speed is unavailable, enter it separately. Readings expire and may be inaccurate; this is not a vehicle sensor interface. The zone and limit remain user-entered examples, not current legal limits, and no automatic speed control occurs. Do not operate the interface while driving.
