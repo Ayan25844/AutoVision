@@ -42,3 +42,12 @@ India Code's Motor Vehicles Act, 1988, section 112, describes speed-limit powers
 ## Device position input
 
 When running the local application, the speed-zone form offers an optional one-shot device position request. The browser asks for permission; a fresh fix supplies coordinates, accuracy and, only if the device reports it, speed. If speed is unavailable, enter it separately. Readings expire and may be inaccurate; this is not a vehicle sensor interface. The zone and limit remain user-entered examples, not current legal limits, and no automatic speed control occurs. Do not operate the interface while driving.
+## Synthetic ML exercise
+
+Run python3 synthetic_ml_demo.py from the repository folder. This standalone exercise fits a toy model to random numbers labeled by an invented rule and reports accuracy on a synthetic holdout. It is not connected to the dashboard and does not train, validate, or calibrate a brake-fault or accident-risk model.
+
+## Data research
+
+UCI APS Failure at Scania Trucks: https://archive.ics.uci.edu/dataset/421/aps+failure+at+scania+trucks. CC BY 4.0. It labels a specific truck air-pressure-system component failure versus other failures. It is not a healthy-car or bike braking dataset and has no crash outcomes.
+
+Mendeley Data, Experimental Sensor Data from Vehicles for Dynamic Vehicle Modeling: https://data.mendeley.com/datasets/x7n6jnh36/3. It describes vehicle speed and motion measurements from three vehicles in Hungary. Its description does not list brake-input, brake-fault or crash labels. Neither source can calibrate the requested risk percentage. Representative labeled data and independent validation remain necessary.
