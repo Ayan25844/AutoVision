@@ -1,5 +1,11 @@
 # AutoVision
 
+## Driver-facing research prototype
+
+[index.html](index.html) is a dependency-free manual simulation. It has no live sensors, maps, LLM, calibrated accident probability or vehicle control. It is not a brake diagnosis or a source of legal speed limits. Do not use it while driving. The default values are hypothetical.
+
+Open index.html in a browser, expand **Try the simulation** and submit examples. Brake history is stored in that browser only. To run online, use a static host such as GitHub Pages; the GitHub file view does not execute the page.
+
 ## Running with Docker Desktop
 
 Make sure Docker Desktop is running, then from the repository root run:
