@@ -60,6 +60,8 @@ class Handler(BaseHTTPRequestHandler):
       return self.reply(200, {"records": rows})
     return self.reply(404, {"error": "not found"})
 
+  def clear_history(self): db = database(); db.execute("DELETE FROM brakes"); db.commit(); db.close(); return self.reply(200, {"deleted": True})
+  def do_DELETE(self): return self.reply(403, {"error": "forbidden"}) if not self.trusted() else (self.clear_history() if self.path == "/api/history" else self.reply(404, {"error": "not found"}))
   def do_POST(self):
     if not self.trusted(): return self.reply(403, {"error": "forbidden"})
     if self.path not in ("/api/brake", "/api/zone", "/api/explain"): return self.reply(404, {"error": "not found"})
