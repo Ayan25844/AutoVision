@@ -1,39 +1,39 @@
 # AutoVision
 
-## Driver-facing research prototype
+AutoVision explores a driver-facing approach to two road-safety concerns: changes in braking performance and overspeeding in location-specific zones. The idea is relevant to bikes and cars, including electric vehicles, with Indian road conditions in mind.
 
-[index.html](index.html) is a dependency-free manual simulation. It has no live sensors, maps, LLM, calibrated accident probability or vehicle control. It is not a brake diagnosis or a source of legal speed limits. Do not use it while driving. The default values are hypothetical.
+**Research prototype, not a vehicle safety system.** The software uses manual examples. Do not use it while driving, for brake diagnosis, as a legal speed-limit source, or to control a vehicle. It does not detect failure or predict an accident.
 
-Open index.html in a browser, expand **Try the simulation** and submit examples. Brake history is stored in that browser only. To run online, use a static host such as GitHub Pages; the GitHub file view does not execute the page.
+## Braking performance
 
-## Legacy Docker placeholder (does not serve the simulation)
+Wear or a fault may change how a vehicle slows under braking. The concept compares the time for the same speed reduction, such as 60 to 50 km/h, with a manufacturer reference and warns when the interval is longer.
 
-Make sure Docker Desktop is running, then from the repository root run:
+The prototype compares a manually entered interval with a user-supplied reference, showing the difference in seconds and percentage and keeping individual records. The example is hypothetical. A longer interval alone does not establish brake failure: brake input, road surface and grade, load, tyres, temperature and regenerative braking can affect it. Seek a qualified inspection.
 
-```bash
-docker compose up -d
-```
+## Overspeeding in a zone
 
-### Common Commands
+Limits vary by road, vehicle category and local authority. The concept is to combine position and speed with a reliable local limit, including around schools or accident-prone areas. The prototype compares manually entered speed with a hypothetical circular zone; uncertain boundaries report an unknown zone. These are not legal limits. It gives advice only and does not control vehicle speed or power.
 
-- **Rebuild and start** (recommended after pulling new changes from GitHub):
-  ```bash
-  docker compose up -d --build
-  ```
-- **View container logs:**
-  ```bash
-  docker compose logs -f
-  ```
-- **Open a shell inside the running container:**
-  ```bash
-  docker compose exec app sh
-  ```
-- **Stop and remove the container:**
-  ```bash
-  docker compose down
-  ```
+## What is implemented
 
-## Customizing for Your Stack
+The dashboard includes manual brake and zone examples. With the local server, the browser calls the advisory API and stores brake records in local SQLite; history can be cleared. Without the server, the page runs as a browser-only demonstration with browser-local history. No live sensors, manufacturer dataset or live map is connected.
 
-- Update `Dockerfile` to use your runtime base image (e.g., `python:3.12-slim`, `node:22-alpine`), install dependencies, and set your application `CMD`.
-- Update `compose.yaml` to expose `ports`, add `env_file`, or add additional services (such as a database or cache) as needed.
+An optional OpenAI explanation can be requested after a brake comparison and explicit consent. The server sends computed comparison fields to OpenAI, not the entered location. An LLM can make mistakes and is not a diagnosis. No key is included and no trained accident-risk model or calibrated accident-probability percentage is provided.
+
+## Run the prototype
+
+With Python 3 available, run `python server.py` from the repository folder and open `http://127.0.0.1:8000/` on the same computer. Expand **Try the simulation**, enter examples and submit them. Stop the server with Ctrl+C. It binds to loopback and creates a local SQLite database; it is not a production deployment.
+
+To enable the optional explanation, configure `OPENAI_API_KEY` in the server process environment before starting it; `OPENAI_MODEL` is optional. Keep credentials out of the repository. The explanation requires network access and may incur provider charges. Without a key, the rest of the demo remains usable.
+
+Alternatively, open `index.html` directly for the browser-only demo. GitHub's file view does not execute the page. The existing Docker and Compose files are legacy placeholders and do not serve this application.
+
+## Checks and next steps
+
+Run `python test_autovision.py` and `node test_client.js` from the repository folder. GitHub Actions runs these smoke checks too. They do not validate real-world performance or the external LLM.
+
+A real system would require vehicle-compatible sensing, trustworthy manufacturer references, validated India-specific limit data, privacy and security design, independent testing across conditions, and applicable regulatory and functional-safety work. A risk model needs representative labelled data, a defined outcome and independent validation. No autonomous speed control should be inferred from this prototype.
+
+## References
+
+India Code's Motor Vehicles Act, 1988, section 112, describes speed-limit powers; applicable central, state and local notifications and signs must be checked. The European Commission's Intelligent Speed Assistance overview explains advisory and other approaches. See the research links in the simulation; they are not a source of live Indian limits.
