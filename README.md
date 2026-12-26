@@ -1,4 +1,4 @@
-# Lagaam (AutoVision)
+# LAGAAM — Location Adaptive Governor & Accident Avoidance Module (AutoVision)
 
 Lagaam (titled **AutoVision** in the web interface) is a lightweight, zero-dependency software prototype exploring two driver-facing road-safety advisories for Indian road conditions across bikes, cars, and electric vehicles: **braking-performance interval comparison** and **location-based speed-zone advisories**.
 
@@ -180,10 +180,15 @@ The repository includes CI checks in [`.github/workflows/checks.yml`](.github/wo
 ## 7. Demo and Pitch Links
 
 - **Pitch Deck:** [Lagaam Presentation (Google Slides)](https://docs.google.com/presentation/d/1WDECqi_ertNnCh_VtLf3n3nAFrf_W7PY/edit?usp=sharing&ouid=109416161331906516380&rtpof=true&sd=true)
-- **Demo Video:** *Not yet linked in repository.*
+- **Demo Video:** [Lagaam Demo Video (Google Drive)](https://drive.google.com/file/d/1DUQV5HlN3oZIxygSdLNvoNvgeOtIIwJo/view?usp=drivesdk)
 
 ---
 
-## 8. Team
+## 8. Team — Blindspot
 
-**Team Blind Spot** built **Lagaam**.
+| Member | Expertise | Work & Contributions |
+| :--- | :--- | :--- |
+| **Annesha Chakraborty** | AI/ML, Python, model evaluation, NLP/RAG; sensor-based robotics and smart irrigation | Implemented the Python advisory math and input validation (`core.py`), evaluated public vehicle datasets (UCI APS Failure & Mendeley Dynamic Vehicle Modeling), and built the standalone 1D logistic regression evaluation (`synthetic_ml_demo.py`). |
+| **Debayan Paul** | System design, architecture, backend and software integration | Designed the dual-mode architecture, built the `ThreadingHTTPServer` backend, SQLite persistence, and origin/host security controls (`server.py`), and configured Docker/Compose and CI checks (`.github/workflows/checks.yml`). |
+| **Ayan Chatterjee** | Software development and design, data analytics and AI integration | Built the AutoVision dashboard (`index.html`), progressive-enhancement client (`client.js`) with 7-day history and 15 s geolocation capture, consent-gated OpenAI `/api/explain` integration, and automated test suites (`test_autovision.py`, `test_client.js`). |
+| **Nikita Bose** | Core hardware, electronics integration and prototype assembly | Defined the vehicle hardware and sensor-integration roadmap (CAN/OBD-II, wheel-speed sensing, and ISA/EV actuator concepts), physical prototype framing, and hardware-to-software validation criteria. |
