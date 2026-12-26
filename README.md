@@ -51,7 +51,7 @@ Lagaam uses a **dual-mode web architecture** with zero third-party runtime depen
                                   v
 +-------------------------------------------------------------------+
 |                     Python Server (server.py)                     |
-|  - ThreadingHTTPServer bound to 127.0.0.1:8000                    |
+|  - ThreadingHTTPServer (127.0.0.1:8000 default; AUTOVISION_HOST)  |
 |  - Host/Origin allowlist, 8 KB body limit, no-store cache headers |
 |  - SQLite persistence (autovision.sqlite3, brakes table)          |
 |  - Optional HTTPS call to api.openai.com/v1/chat/completions      |
@@ -71,13 +71,13 @@ Lagaam uses a **dual-mode web architecture** with zero third-party runtime depen
 | File | Role |
 | :--- | :--- |
 | [`core.py`](core.py) | Pure-Python (`math`) validation and advisory calculations (`brake_comparison`, `zone_advisory`). |
-| [`server.py`](server.py) | Local `ThreadingHTTPServer` (`127.0.0.1:8000`), SQLite storage (`AUTOVISION_DB`), origin/host checks, and optional OpenAI `/api/explain` proxy. |
+| [`server.py`](server.py) | `ThreadingHTTPServer` (binds to `AUTOVISION_HOST`, defaulting to `127.0.0.1:8000`), SQLite storage (`AUTOVISION_DB`), origin/host checks, and optional OpenAI `/api/explain` proxy. |
 | [`index.html`](index.html) | Self-contained responsive dashboard, safety notices, manual forms, and browser-only `localStorage` fallback. |
 | [`client.js`](client.js) | Localhost-only progressive enhancement: API integration, one-shot `navigator.geolocation` capture (auto-expires after 15 s), and consent-gated AI explanation widget. |
 | [`synthetic_ml_demo.py`](synthetic_ml_demo.py) | Isolated 1D logistic regression exercise on synthetic random data (not connected to the dashboard). |
 | [`test_autovision.py`](test_autovision.py) | Python unit tests for `core.py` and HTTP integration tests against `server.py` with a temporary SQLite DB. |
 | [`test_client.js`](test_client.js) | Node.js `vm` smoke tests for `client.js` covering form submission, AI consent/payload privacy, history deletion, and geolocation expiry/race conditions. |
-| [`Dockerfile`](Dockerfile) / [`compose.yaml`](compose.yaml) | Legacy Alpine placeholder files; they do not run `server.py`. |
+| [`Dockerfile`](Dockerfile) / [`compose.yaml`](compose.yaml) | `python:3.12-slim` container image and Compose service exposing `server.py` on port `8000` with `AUTOVISION_HOST=0.0.0.0`. |
 
 *(Note: No custom hardware circuit is implemented in this repository; positioning relies on manual entry or the browser's `Geolocation` API.)*
 
@@ -99,6 +99,18 @@ Lagaam uses a **dual-mode web architecture** with zero third-party runtime depen
    *(Use `python3 server.py` on Linux/macOS.)*
 2. Open `http://127.0.0.1:8000/` in a browser on the same machine.
 3. Expand **Enter comparison data**, enter braking or speed-zone values, and submit. Press `Ctrl+C` to stop the server.
+
+### Run with Docker Compose
+
+1. Build and start the container in the background:
+   ```bash
+   docker compose up -d --build
+   ```
+2. Open `http://localhost:8000/` in your browser.
+3. To stop the container:
+   ```bash
+   docker compose down
+   ```
 
 ### Optional: Enable AI Explanations
 
@@ -162,7 +174,6 @@ The repository includes CI checks in [`.github/workflows/checks.yml`](.github/wo
 - **Simplified geofencing:** `zone_advisory` models a single circular radius using Haversine distance (`R = 6,371,000 m`) without road-network map matching, vehicle-category rules, or live Indian traffic-sign databases.
 - **Geolocation constraints:** Browser `getCurrentPosition` may be unavailable, denied, or omit `coords.speed`; captured readings expire after 15 seconds.
 - **No vehicle actuation:** No ISA speed-limiting or EV battery-power cutoff is implemented.
-- **Docker placeholders:** `Dockerfile` and `compose.yaml` are legacy templates and do not serve the application.
 
 ---
 

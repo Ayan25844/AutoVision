@@ -8,8 +8,9 @@ services:
     working_dir: /app
     volumes:
       - .:/app
-    # Uncomment and configure as your application grows:
-    # ports:
-    #   - "8000:8000"
+    ports:
+      - "8000:8000"
+    environment:
+      - AUTOVISION_HOST=0.0.0.0
     # env_file:
     #   - .env

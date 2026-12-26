@@ -86,6 +86,7 @@ class Handler(BaseHTTPRequestHandler):
     except Exception: return self.reply(503, {"error": "service unavailable"})
 
 if __name__ == "__main__":
-  print("AutoVision prototype: http://127.0.0.1:8000")
-  ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+  host = os.environ.get("AUTOVISION_HOST", "127.0.0.1")
+  print(f"AutoVision prototype: http://{host}:{PORT}")
+  ThreadingHTTPServer((host, PORT), Handler).serve_forever()
   
