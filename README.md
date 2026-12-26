@@ -22,7 +22,7 @@ An optional OpenAI explanation can be requested after a brake comparison and exp
 
 ## Run the prototype
 
-With Python 3 available, run `python server.py` from the repository folder and open `http://127.0.0.1:8000/` on the same computer. Expand **Try the simulation**, enter examples and submit them. Stop the server with Ctrl+C. It binds to loopback and creates a local SQLite database; it is not a production deployment.
+With Python 3 available, run `python server.py` from the repository folder and open `http://127.0.0.1:8000/` on the same computer. Expand **Enter comparison data**, enter examples and submit them. Stop the server with Ctrl+C. It binds to loopback and creates a local SQLite database; it is not a production deployment.
 
 To enable the optional explanation, configure `OPENAI_API_KEY` in the server process environment before starting it; `OPENAI_MODEL` is optional. Keep credentials out of the repository. The explanation requires network access and may incur provider charges. Without a key, the rest of the demo remains usable.
 
