@@ -1,53 +1,178 @@
-# AutoVision
+# Lagaam (AutoVision)
 
-AutoVision explores a driver-facing approach to two road-safety concerns: changes in braking performance and overspeeding in location-specific zones. The idea is relevant to bikes and cars, including electric vehicles, with Indian road conditions in mind.
+Lagaam (titled **AutoVision** in the web interface) is a lightweight, zero-dependency software prototype exploring two driver-facing road-safety advisories for Indian road conditions across bikes, cars, and electric vehicles: **braking-performance interval comparison** and **location-based speed-zone advisories**.
 
-**Research prototype, not a vehicle safety system.** The software uses manual examples. Do not use it while driving, for brake diagnosis, as a legal speed-limit source, or to control a vehicle. It does not detect failure or predict an accident.
+> [!IMPORTANT]
+> **Research prototype, not a vehicle safety system.** Lagaam relies on manual inputs and optional one-shot browser geolocation. It does not connect to vehicle sensors, live speed-limit maps, or vehicle actuators. Do not use it while driving, for brake diagnosis, as a legal speed-limit source, or for vehicle control.
 
-## Braking performance
+---
 
-Wear or a fault may change how a vehicle slows under braking. The concept compares the time for the same speed reduction, such as 60 to 50 km/h, with a manufacturer reference and warns when the interval is longer.
+## 1. Theme and Problem
 
-The prototype compares a manually entered interval with a user-supplied reference, showing the difference in seconds and percentage and keeping individual records. The example is hypothetical. A longer interval alone does not establish brake failure: brake input, road surface and grade, load, tyres, temperature and regenerative braking can affect it. Seek a qualified inspection.
+**Theme 2 — Road Safety & Intelligent Vehicle Advisory**
 
-## Overspeeding in a zone
+Two recurring hazards on Indian roads—especially across two-wheelers, passenger cars, and EVs—are:
 
-Limits vary by road, vehicle category and local authority. The concept is to combine position and speed with a reliable local limit, including around schools or accident-prone areas. The prototype compares manually entered speed with a hypothetical circular zone; uncertain boundaries report an unknown zone. These are not legal limits. It gives advice only and does not control vehicle speed or power.
+1. **Unnoticed braking degradation:** Brake wear, fluid/pad issues, or altered stopping behaviour often go undetected until a critical stop. Comparing how long a vehicle takes to decelerate across a fixed speed window (e.g., `60 -> 50 km/h`) against a baseline reference can surface changes early, yet drivers rarely have a structured way to log and compare these intervals.
+2. **Zone-specific overspeeding:** Speed limits vary by road class, vehicle category, and local authority (e.g., school zones, accident-prone stretches). Without reliable, context-aware advisories that account for GPS/position uncertainty, drivers lack clear feedback when entering restricted zones.
 
-## What is implemented
+---
 
-The dashboard includes manual brake and zone examples. With the local server, the browser calls the advisory API and stores brake records in local SQLite; history can be cleared. Without the server, the page runs as a browser-only demonstration with browser-local history. No vehicle sensors, manufacturer dataset or live map is connected.
+## 2. Solution Overview
 
-An optional OpenAI explanation can be requested after a brake comparison and explicit consent. The server sends computed comparison fields to OpenAI, not the entered location. An LLM can make mistakes and is not a diagnosis. No key is included and no trained accident-risk model or calibrated accident-probability percentage is provided.
+Lagaam provides a single-view dashboard (`index.html`) backed by a local Python advisory server (`server.py` + `core.py`) that:
 
-## Run the prototype
+- **Compares braking intervals:** Calculates time delta (`delta_s`), percentage change (`delta_percent`), and status (`longer` vs `not_longer`) between an observed deceleration interval and a user-supplied reference, storing up to 100 records from the last 7 days in local SQLite (or browser `localStorage` in standalone mode).
+- **Checks speed zones with uncertainty awareness:** Computes Haversine distance from a circular zone centre and classifies the vehicle as `inside`, `outside`, or `uncertain` (when position uncertainty overlaps the zone boundary), reporting `above_limit` only when confidently inside.
+- **Offers optional AI explanations:** With explicit user consent, sends only the numeric braking comparison (`start_kmh`, `end_kmh`, `observed_s`, `reference_s`)—never location or reference source—to OpenAI for a brief, non-diagnostic explanation.
 
-With Python 3 available, run `python server.py` from the repository folder and open `http://127.0.0.1:8000/` on the same computer. Expand **Enter comparison data**, enter examples and submit them. Stop the server with Ctrl+C. It binds to loopback and creates a local SQLite database; it is not a production deployment.
+**Target users:** Drivers and riders (for offline/parked self-checks), road-safety researchers, and prototype evaluators exploring advisory UX and Intelligent Speed Adaptation (ISA) concepts.
 
-To enable the optional explanation, configure `OPENAI_API_KEY` in the server process environment before starting it; `OPENAI_MODEL` is optional. Keep credentials out of the repository. The explanation requires network access and may incur provider charges. Without a key, the rest of the demo remains usable.
+---
 
-Alternatively, open `index.html` directly for the browser-only demo. GitHub's file view does not execute the page. The existing Docker and Compose files are legacy placeholders and do not serve this application.
+## 3. How It Works
 
-## Checks and next steps
+### Architecture
 
-Run `python test_autovision.py` and `node test_client.js` from the repository folder. GitHub Actions runs these smoke checks too. They do not validate real-world performance or the external LLM.
+Lagaam uses a **dual-mode web architecture** with zero third-party runtime dependencies:
 
-A real system would require vehicle-compatible sensing, trustworthy manufacturer references, validated India-specific limit data, privacy and security design, independent testing across conditions, and applicable regulatory and functional-safety work. A risk model needs representative labelled data, a defined outcome and independent validation. No autonomous speed control should be inferred from this prototype.
+```text
++-------------------------------------------------------------------+
+|                        Browser (index.html)                       |
+|  - Dark-themed 2-card dashboard + collapsible input lab           |
+|  - Standalone fallback: inline JS + localStorage (7-day history)  |
+|  - Progressive enhancement (client.js, active on localhost:8000): |
+|      * Routes forms to /api/brake and /api/zone                   |
+|      * Syncs 7-day history via /api/history (GET / DELETE)        |
+|      * One-shot Geolocation API with 15 s auto-expiry             |
+|      * Consent-gated OpenAI explanation UI (/api/explain)         |
++---------------------------------+---------------------------------+
+                                  | HTTP/JSON (127.0.0.1:8000)
+                                  v
++-------------------------------------------------------------------+
+|                     Python Server (server.py)                     |
+|  - ThreadingHTTPServer bound to 127.0.0.1:8000                    |
+|  - Host/Origin allowlist, 8 KB body limit, no-store cache headers |
+|  - SQLite persistence (autovision.sqlite3, brakes table)          |
+|  - Optional HTTPS call to api.openai.com/v1/chat/completions      |
++---------------------------------+---------------------------------+
+                                  |
+                                  v
++-------------------------------------------------------------------+
+|                    Advisory Core (core.py)                        |
+|  - number(): strict finite-float validation (rejects bool/NaN)    |
+|  - brake_comparison(): speed/time bounds + delta calculations     |
+|  - zone_advisory(): Haversine distance + accuracy-aware state     |
++-------------------------------------------------------------------+
+```
 
-## References
+### Key Software Components
 
-India Code's Motor Vehicles Act, 1988, section 112, describes speed-limit powers; applicable central, state and local notifications and signs must be checked. The European Commission's Intelligent Speed Assistance overview explains advisory and other approaches. See the research links in the simulation; they are not a source of live Indian limits.
+| File | Role |
+| :--- | :--- |
+| [`core.py`](core.py) | Pure-Python (`math`) validation and advisory calculations (`brake_comparison`, `zone_advisory`). |
+| [`server.py`](server.py) | Local `ThreadingHTTPServer` (`127.0.0.1:8000`), SQLite storage (`AUTOVISION_DB`), origin/host checks, and optional OpenAI `/api/explain` proxy. |
+| [`index.html`](index.html) | Self-contained responsive dashboard, safety notices, manual forms, and browser-only `localStorage` fallback. |
+| [`client.js`](client.js) | Localhost-only progressive enhancement: API integration, one-shot `navigator.geolocation` capture (auto-expires after 15 s), and consent-gated AI explanation widget. |
+| [`synthetic_ml_demo.py`](synthetic_ml_demo.py) | Isolated 1D logistic regression exercise on synthetic random data (not connected to the dashboard). |
+| [`test_autovision.py`](test_autovision.py) | Python unit tests for `core.py` and HTTP integration tests against `server.py` with a temporary SQLite DB. |
+| [`test_client.js`](test_client.js) | Node.js `vm` smoke tests for `client.js` covering form submission, AI consent/payload privacy, history deletion, and geolocation expiry/race conditions. |
+| [`Dockerfile`](Dockerfile) / [`compose.yaml`](compose.yaml) | Legacy Alpine placeholder files; they do not run `server.py`. |
 
+*(Note: No custom hardware circuit is implemented in this repository; positioning relies on manual entry or the browser's `Geolocation` API.)*
 
-## Device position input
+---
 
-When running the local application, the speed-zone form offers an optional one-shot device position request. The browser asks for permission; a fresh fix supplies coordinates, accuracy and, only if the device reports it, speed. If speed is unavailable, enter it separately. Readings expire and may be inaccurate; this is not a vehicle sensor interface. The zone and limit remain user-entered examples, not current legal limits, and no automatic speed control occurs. Do not operate the interface while driving.
-## Synthetic ML exercise
+## 4. Setup and Run
 
-Run python3 synthetic_ml_demo.py from the repository folder. This standalone exercise fits a toy model to random numbers labeled by an invented rule and reports accuracy on a synthetic holdout. It is not connected to the dashboard and does not train, validate, or calibrate a brake-fault or accident-risk model.
+### Prerequisites
 
-## Data research
+- **Python 3** (standard library only; no `pip install` required)
+- **Node.js** (optional, only for running `test_client.js`)
 
-UCI APS Failure at Scania Trucks: https://archive.ics.uci.edu/dataset/421/aps+failure+at+scania+trucks. CC BY 4.0. It labels a specific truck air-pressure-system component failure versus other failures. It is not a healthy-car or bike braking dataset and has no crash outcomes.
+### Run the Local Application
 
-Mendeley Data, Experimental Sensor Data from Vehicles for Dynamic Vehicle Modeling: https://data.mendeley.com/datasets/x7n6jnh36/3. It describes vehicle speed and motion measurements from three vehicles in Hungary. Its description does not list brake-input, brake-fault or crash labels. Neither source can calibrate the requested risk percentage. Representative labeled data and independent validation remain necessary.
+1. From the repository root, start the server:
+   ```bash
+   python server.py
+   ```
+   *(Use `python3 server.py` on Linux/macOS.)*
+2. Open `http://127.0.0.1:8000/` in a browser on the same machine.
+3. Expand **Enter comparison data**, enter braking or speed-zone values, and submit. Press `Ctrl+C` to stop the server.
+
+### Optional: Enable AI Explanations
+
+Set `OPENAI_API_KEY` (and optionally `OPENAI_MODEL`, which defaults to `gpt-4o-mini`) in your environment before starting `server.py`:
+
+```bash
+export OPENAI_API_KEY="your-key-here"
+python server.py
+```
+
+*(On PowerShell: `$env:OPENAI_API_KEY="your-key-here"; python server.py`.)* Never commit API keys to the repository.
+
+### Browser-Only Mode (No Server)
+
+Open [`index.html`](index.html) directly in a browser. The page runs using inline JavaScript and `localStorage` without SQLite persistence, `/api/explain`, or the `Get device position` button.
+
+### Run the Standalone Synthetic ML Exercise
+
+```bash
+python synthetic_ml_demo.py
+```
+
+---
+
+## 5. Data or Components
+
+### Software & Runtime Components
+
+Lagaam is a **100% pure software prototype** built with zero external package dependencies (no hardware BOM or paid cloud infrastructure required to run locally; optional OpenAI API usage incurs standard provider token charges for `gpt-4o-mini` at `max_tokens: 120`).
+
+### External Dataset Research
+
+No vehicle sensor dataset is bundled in the repository. Two public datasets were evaluated for future modeling and found **insufficient** to calibrate car/bike brake-fault or accident-risk percentages:
+
+1. **UCI APS Failure at Scania Trucks** ([link](https://archive.ics.uci.edu/dataset/421/aps+failure+at+scania+trucks), CC BY 4.0): Labels heavy-truck Air Pressure System (APS) component failures vs. non-APS failures; does not represent passenger cars or two-wheelers and contains no crash outcomes.
+2. **Mendeley Experimental Sensor Data from Vehicles for Dynamic Vehicle Modeling** ([link](https://data.mendeley.com/datasets/x7n6jnh36/3)): Contains speed and motion measurements from three vehicles in Hungary, without brake-input, brake-fault, or crash labels.
+
+### Reference Regulatory Links
+
+- [European Commission: Intelligent Speed Adaptation (ISA)](https://road-safety.transport.ec.europa.eu/european-road-safety-observatory/statistics-and-analysis-archive/esafety/esafety-measures-known-safety-effects/intelligent-speed-adaptation-isa_en)
+- [India Code: Motor Vehicles Act, 1988, Section 112](https://www.indiacode.nic.in/)
+
+---
+
+## 6. Results
+
+### Automated Checks
+
+The repository includes CI checks in [`.github/workflows/checks.yml`](.github/workflows/checks.yml) (`ubuntu-latest`) running three scripts:
+
+| Check | Command | What It Verifies |
+| :--- | :--- | :--- |
+| Backend & Core | `python3 test_autovision.py` | `brake_comparison` & `zone_advisory` math/bounds (`ValueError` on invalid, `bool`, or `NaN` inputs), `POST /api/brake`, `GET /api/history`, `403` on untrusted `Origin`, `400` on invalid speed order. |
+| Frontend Client | `node test_client.js` | Mocked DOM/`fetch` verification of form handlers, AI consent gate & payload privacy (location excluded), `DELETE /api/history`, and geolocation capture, staleness (`> 15 s`), and timer expiry. |
+| Synthetic ML | `python3 synthetic_ml_demo.py` | Trains 1D logistic regression (500 gradient-descent steps, `lr=0.5`) on 400 synthetic samples (`x in [-1, 1]`, label `x > 0`) and asserts `> 80%` accuracy on 200 synthetic holdout samples. |
+
+### Known Limitations & Where It Fails
+
+- **Manual & uncalibrated inputs:** Defaults (`60 -> 50 km/h`, `1.4 s vs 1.0 s`, Delhi `28.6139, 77.209`, `40 km/h`) are hypothetical. No CAN/OBD-II, wheel-speed, or brake-pedal pressure sensors are connected.
+- **Time alone cannot diagnose brakes:** Deceleration duration depends on brake-lever/pedal force, road surface, grade, vehicle load, tyre condition, temperature, and EV regenerative braking.
+- **Simplified geofencing:** `zone_advisory` models a single circular radius using Haversine distance (`R = 6,371,000 m`) without road-network map matching, vehicle-category rules, or live Indian traffic-sign databases.
+- **Geolocation constraints:** Browser `getCurrentPosition` may be unavailable, denied, or omit `coords.speed`; captured readings expire after 15 seconds.
+- **No vehicle actuation:** No ISA speed-limiting or EV battery-power cutoff is implemented.
+- **Docker placeholders:** `Dockerfile` and `compose.yaml` are legacy templates and do not serve the application.
+
+---
+
+## 7. Demo and Pitch Links
+
+- **Pitch Deck:** [Lagaam Presentation (Google Slides)](https://docs.google.com/presentation/d/1WDECqi_ertNnCh_VtLf3n3nAFrf_W7PY/edit?usp=sharing&ouid=109416161331906516380&rtpof=true&sd=true)
+- **Demo Video:** *Not yet linked in repository.*
+
+---
+
+## 8. Team
+
+**Team Blind Spot** built **Lagaam**.
