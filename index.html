@@ -1,0 +1,98 @@
+<!doctype html>
+  <html lang="en">
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoVision | Vehicle insights</title>
+  <style>*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:radial-gradient(circle at 85% 0%,#193d49 0,transparent 32%),#07131b;color:#edf7f7;font:16px/1.55 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:32px 24px 80px}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(2.6rem,7vw,5rem);line-height:1;letter-spacing:-.06em;margin:18px 0}h2{letter-spacing:-.03em}a{color:#78e3d1}.eyebrow{color:#81e5cf;text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;font-weight:700}.hero{padding:26px 0 32px}.hero p{max-width:570px;color:#b3c9cc;font-size:1.1rem}.badge{display:inline-block;border:1px solid #4b7777;border-radius:99px;padding:6px 12px;color:#a9eada;font-size:.75rem;font-weight:700;letter-spacing:.08em}.notice{background:#2d3024;border-left:4px solid #f3c66b;padding:16px 20px;border-radius:4px 12px 12px 4px;color:#f7e8bd}.dashboard{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}.card,section{background:linear-gradient(145deg,#17323d,#0a1922);border:1px solid #29434b;border-radius:20px;padding:24px;box-shadow:0 18px 50px #0003}.card{min-height:205px;display:flex;flex-direction:column}.card .label{color:#9cb8bb;text-transform:uppercase;font-size:.72rem;letter-spacing:.14em;font-weight:700}.card h2{font-size:1.8rem;line-height:1.15;margin:18px 0 10px}.card p{color:#b9ccce;margin-bottom:0}.indicator{color:#8ce7cf;font-size:.8rem;font-weight:700;margin-top:auto;padding-top:20px}.lab{margin-top:26px}.lab>summary{cursor:pointer;background:#d4f66e;color:#14251e;border-radius:12px;padding:16px 20px;font-weight:800}.lab>summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}section{margin:16px 0}section p,small{color:#b7cacc}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}label{font-size:.85rem;color:#c1d4d5}input{display:block;width:100%;margin-top:5px;padding:11px;border:1px solid #49656c;border-radius:8px;background:#091b23;color:#fff;font:inherit}button{border:0;border-radius:8px;padding:12px 16px;background:#d4f66e;color:#12261c;font:inherit;font-weight:750;cursor:pointer;align-self:end}button:hover{background:#e5ff99}.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#091b23;border-left:3px solid #7de5ce;border-radius:4px;padding:14px;color:#e8f7f4}small{font-size:.82rem}@media(max-width:680px){main{padding:24px 16px 60px}.dashboard{grid-template-columns:1fr}.card{min-height:170px}h1{font-size:2.8rem}}</style>
+</head>
+  <body>
+  <main>
+  <header class="hero"><span class="eyebrow">Lagaam / AutoVision</span><h1>Vehicle insight, made clear.</h1><p>Braking comparisons and location-based speed advisories in one view.</p><span class="badge">MANUAL INPUT · NO LIVE VEHICLE DATA</span></header>
+  <p class="notice"><strong>Manual inputs and optional device position.</strong> Default values are examples; no vehicle sensors, live maps or controls are connected. This is not brake diagnosis or a legal speed-limit source. Do not use while driving.</p>
+  <div class="dashboard"><article class="card"><span class="label">01 / Braking</span><h2 id="brakeHeadline">No comparison yet</h2><p id="brakeDetail" role="status">Enter a braking interval to compare.</p><span class="indicator">NOT A DIAGNOSIS</span></article><article class="card"><span class="label">02 / Speed</span><h2 id="speedHeadline">No advisory yet</h2><p id="speedDetail" role="status">Enter a location and speed to compare.</p><span class="indicator">NOT A VERIFIED LIMIT</span></article></div><details class="lab"><summary>Enter comparison data</summary>
+<section>
+  <h2>Braking time comparison</h2>
+<p>Enter a measured interval and a comparable manufacturer reference. The defaults are hypothetical, not official data. Record matching test conditions before comparing.</p>
+<form id="brake">
+<label>From speed (km/h)<input id="from" type="number" min="0" step="any" value="60" required></label>
+  <label>To speed (km/h)<input id="to" type="number" min="0" step="any" value="50" required></label>
+  <label>Start time (s)<input id="start" type="number" min="0" step="any" value="0" required></label>
+  <label>End time (s)<input id="end" type="number" min="0" step="any" value="1.4" required></label>
+  <label>Reference time (s)<input id="reference" type="number" min="0.001" step="any" value="1" required></label>
+  <label>Reference source / conditions<input id="source" value="Hypothetical example" required></label>
+  <button type="submit">Compare and record</button>
+</form>
+<p id="brakeResult" class="result" role="status">No comparison yet.</p>
+<p>Last 7 days of manually recorded examples (stored in this browser only):</p>
+<pre id="history" class="result"></pre>
+  <button id="clearHistory" type="button">Clear brake history</button>
+<small>Time alone cannot identify brake failure or predict an accident. Results depend on brake input, road surface and grade, load, tyres, temperature, regeneration and sensor quality. No LLM or calibrated risk model is connected.</small>
+</section>
+<section>
+  <h2>Location-based speed advisory</h2>
+<p>Manual geofence demo only. Delhi coordinates and 40 km/h below are invented examples, not verified signs or legal limits. Optional device position requires browser permission and is used only for this local demo. <button id="locate" type="button" hidden>Get device position</button> <span id="locationStatus" role="status"></span></p>
+  <form id="zone">
+  <label>Position latitude<input id="lat" type="number" min="-90" max="90" step="any" value="28.6139" required></label>
+  <label>Position longitude<input id="lon" type="number" min="-180" max="180" step="any" value="77.209" required></label>
+  <label>Position uncertainty (m)<input id="accuracy" type="number" min="0" step="any" value="10" required></label>
+  <label>Zone centre latitude<input id="zlat" type="number" min="-90" max="90" step="any" value="28.6139" required></label>
+  <label>Zone centre longitude<input id="zlon" type="number" min="-180" max="180" step="any" value="77.209" required></label>
+  <label>Zone radius (m)<input id="radius" type="number" min="1" step="any" value="200" required></label>
+  <label>Demo limit (km/h)<input id="limit" type="number" min="1" step="any" value="40" required></label>
+  <label>Current speed (km/h)<input id="speed" type="number" min="0" step="any" value="45" required></label>
+  <button type="submit">Check demo zone</button>
+</form>
+<p id="zoneResult" class="result" role="status">No check yet.</p>
+<small>A real Indian deployment would need current road-specific limits, vehicle category, local notifications and signs, map matching, freshness and sensor-confidence checks. This prototype does not establish compliance.</small>
+  </section>
+  <section>
+  <h2>Research and next steps</h2>
+  <p>Vehicle speed may come from validated wheel-speed or vehicle data and GNSS; synchronized timestamps and brake input are needed to identify comparable events. Vehicle integration and manufacturer benchmarks vary by model.</p>
+  <p>ISA is feasible on EV and fuel vehicles. Production actuation needs OEM integration, safety engineering and validation. A battery-power cutoff is not implemented here.</p>
+  <p>Sources: <a href="https://road-safety.transport.ec.europa.eu/european-road-safety-observatory/statistics-and-analysis-archive/esafety/esafety-measures-known-safety-effects/intelligent-speed-adaptation-isa_en">European Commission: Intelligent Speed Adaptation</a>; <a href="https://www.indiacode.nic.in/">India Code: Motor Vehicles Act, 1988, section 112</a>. Verify current local rules separately.</p>
+  </section>
+  </details></main>
+  <script>
+  'use strict';
+const $ = id => document.getElementById(id);
+const num = id => $(id).valueAsNumber;
+const key = 'autovision-brake-demo-v1';
+let records = [];
+try { const saved = JSON.parse(localStorage.getItem(key) || '[]'); if (Array.isArray(saved)) records = saved.slice(-100); } catch (_) { records = []; }
+  function persist() { try { localStorage.setItem(key, JSON.stringify(records)); } catch (_) {} }
+  function showHistory() { const cutoff = Date.now() - 7 * 86400000; const recent = records.filter(r => r && Number.isFinite(r.at) && r.at >= cutoff).slice(-20).reverse(); $('history').textContent = recent.length ? recent.map(r => new Date(r.at).toLocaleString() + ': ' + r.from + ' to ' + r.to + ' km/h, ' + r.seconds.toFixed(2) + ' s vs ' + r.baseline.toFixed(2) + ' s (' + r.source + ')').join('\n') : 'No entries in the last 7 days.'; }
+  $('clearHistory').addEventListener('click', () => { records = []; persist(); showHistory(); });
+showHistory();
+$('brake').addEventListener('submit', event => {
+event.preventDefault();
+const [f, t, start, end, baseline] = ['from', 'to', 'start', 'end', 'reference'].map(num);
+const source = $('source').value.trim();
+if (![f, t, start, end, baseline].every(Number.isFinite) || f <= t || t < 0 || start < 0 || end <= start || baseline <= 0 || !source) { $('brakeResult').textContent = 'Enter a decreasing speed interval, valid times and a reference source.'; return; }
+const observed = end - start;
+const delta = observed - baseline;
+const sign = delta > 0 ? '+' : '';
+$('brakeResult').textContent = f + ' to ' + t + ' km/h: ' + observed.toFixed(2) + ' s vs ' + baseline.toFixed(2) + ' s. Difference: ' + sign + delta.toFixed(2) + ' s (' + sign + (100 * delta / baseline).toFixed(1) + '%). ' + (delta > 0 ? 'Longer than the supplied reference; consider a qualified inspection before driving if you suspect a brake problem. ' : 'Not longer than the supplied reference; this does not establish brake health. ') + 'Accident probability is unavailable.';
+records.push({at: Date.now(), from: f, to: t, seconds: observed, baseline, source: source.slice(0, 160)});
+records = records.slice(-100);
+persist(); showHistory();
+});
+$('zone').addEventListener('submit', event => {
+event.preventDefault();
+const [lat, lon, accuracy, zlat, zlon, radius, limit, speed] = ['lat', 'lon', 'accuracy', 'zlat', 'zlon', 'radius', 'limit', 'speed'].map(num);
+if (![lat, lon, accuracy, zlat, zlon, radius, limit, speed].every(Number.isFinite) || Math.abs(lat) > 90 || Math.abs(zlat) > 90 || Math.abs(lon) > 180 || Math.abs(zlon) > 180 || accuracy < 0 || radius <= 0 || limit <= 0 || speed < 0) { $('zoneResult').textContent = 'Enter valid coordinates and non-negative measurements.'; return; }
+const rad = Math.PI / 180;
+const dlat = (zlat - lat) * rad, dlon = (zlon - lon) * rad;
+const h = Math.sin(dlat / 2) ** 2 + Math.cos(lat * rad) * Math.cos(zlat * rad) * Math.sin(dlon / 2) ** 2;
+const distance = 2 * 6371000 * Math.asin(Math.sqrt(Math.min(1, Math.max(0, h))));
+let status;
+if (distance + accuracy <= radius) status = speed > limit ? 'Above the DEMO limit by ' + (speed - limit).toFixed(1) + ' km/h.' : 'At or below the DEMO limit; this is not a compliance finding.';
+else if (distance - accuracy > radius) status = 'Outside the demo zone; the applicable limit is unknown.';
+else status = 'Position uncertainty overlaps the zone boundary; the applicable limit is unknown.';
+$('zoneResult').textContent = 'Estimated distance from demo centre: ' + Math.round(distance) + ' m. ' + status + ' No vehicle control is performed.';
+});
+$('brake').addEventListener('submit',()=>{const r=$('brakeResult').textContent;const valid=!r.startsWith('Enter');$('brakeHeadline').textContent=valid?(num('end')-num('start')>num('reference')?'Longer than reference':'At or below reference'):'Check demo values';$('brakeDetail').textContent=valid?'Last demo: '+(num('end')-num('start')).toFixed(2)+' s vs '+num('reference').toFixed(2)+' s. Time alone cannot diagnose brakes.':r;});$('zone').addEventListener('submit',()=>{const r=$('zoneResult').textContent;const above=r.includes('Above the DEMO'),within=r.includes('At or below the DEMO');$('speedHeadline').textContent=above?'Above demo limit':within?'At or below demo limit':'Limit unavailable';$('speedDetail').textContent=above||within?'Last demo: '+num('speed')+' km/h vs '+num('limit')+' km/h. Not a verified limit.':r;});
+</script>
+<script src="client.js"></script>
+  </body>
+  </html>
